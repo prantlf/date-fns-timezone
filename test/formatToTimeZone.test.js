@@ -16,6 +16,19 @@ describe('formatToTimeZone', () => {
     expect(actualString).toEqual(expectedString)
   })
 
+  it('preserves time zone tokens inside square brackets', () => {
+    const date = new Date('2019-07-01T05:00:00Z')
+    const options = { timeZone: 'UTC' }
+    expect(formatToTimeZone(date, 'DDHHmm[Z] MMM YYYY', options)).toEqual('010500Z Jul 2019')
+    expect(formatToTimeZone(date, '[z ZZ] Z [Z] ZZ', options)).toEqual('z ZZ +00:00 Z +0000')
+  })
+
+  it('rounds historical offsets to whole minutes for Z and ZZ', () => {
+    const date = new Date('1937-01-01T00:00:00Z')
+    expect(formatToTimeZone(date, 'Z ZZ', { timeZone: 'Europe/Amsterdam' })).toEqual('+00:20 +0020')
+    expect(formatToTimeZone(date, 'Z ZZ', { timeZone: 'Africa/Monrovia' })).toEqual('-00:45 -0045')
+  })
+
   it('formats a date string to the given time zone without conversion', () => {
     const date = new Date(2018, 8, 1, 18, 1, 36, 386)
     const format = 'MM/DD/YYYY h:mm:ss.SSS A [GMT]ZZ (z)'

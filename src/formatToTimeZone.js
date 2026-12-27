@@ -123,20 +123,25 @@ function formatTimeZoneOffset (offset, separator) {
   } else {
     sign = '-'
   }
+  // Historical offsets can include seconds, but Z and ZZ only show minutes.
+  offset = Math.round(offset)
   const hours = padToTwoDigits(Math.floor(offset / 60))
   const minutes = padToTwoDigits(offset % 60)
   return sign + hours + separator + minutes
 }
 
 function formatTimeZoneTokens (format, timeZone) {
-  return format.replace(/z|ZZ?/g, match => {
+  // Leave bracketed literals intact for date-fns to unescape.
+  return format.replace(/\[[^[]*\]|z|ZZ?/g, match => {
     switch (match) {
       case 'z':
         return `[${timeZone.abbreviation}]`
       case 'Z':
         return formatTimeZoneOffset(timeZone.offset, ':')
-      default: // 'ZZ'
+      case 'ZZ':
         return formatTimeZoneOffset(timeZone.offset, '')
+      default:
+        return match
     }
   })
 }
